@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FiveM Crosshair Builder — Komendy F8</title>
+<style>
+  :root{--bg:#111827;--card:#1f2937;--line:#374151;--text:#f3f4f6;--accent:#3b82f6}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--text);background:var(--bg)}
+  .wrap{max-width:980px;margin:24px auto;padding:0 16px}
+  h1{font-size:22px;margin:0 0 12px;color:var(--accent)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:16px}
+  @media (max-width:960px){.grid{grid-template-columns:1fr}}
+  .row{margin:12px 0}
+  .label{color:#d1d5db;font-weight:600;margin-bottom:4px;display:block}
+  input[type="range"]{width:100%}
+  input[type="color"]{width:100%;height:38px;border-radius:8px;border:1px solid var(--line);background:#0f1424}
+  .toggle{display:flex;align-items:center;gap:10px;font-weight:600;color:#d1d5db}
+  /* Neutral preview background (no images, no switching) */
+  canvas{border:1px solid var(--line);border-radius:14px;width:100%;max-width:520px;aspect-ratio:1/1;display:block;margin:auto;background:linear-gradient(135deg,#2a2f3f,#1a1f2b)}
+  textarea{width:100%;min-height:100px;border-radius:10px;border:1px solid var(--line);padding:10px;background:#0f1424;color:var(--text);font-family:ui-monospace,Consolas,Menlo,monospace}
+  button{padding:8px 12px;border:1px solid var(--line);background:var(--accent);color:#fff;border-radius:10px;cursor:pointer;margin-top:6px;font-weight:600}
+  button:hover{filter:brightness(1.1)}
+  h3{color:var(--accent)}
+  .cmd{font-family:ui-monospace,Consolas,Menlo,monospace;font-size:14px;margin:6px 0;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FiveM Crosshair Builder — Komendy F8</h1>
+  <div class="grid">
+    <div class="card">
+      <div class="row"><label class="label">Długość ramion (cl_crosshairsize)</label>
+        <input id="len" type="range" min="0" max="5" step="0.1" value="1.0" oninput="lenVal.textContent=this.value"><div id="lenVal">1.0</div></div>
+      <div class="row"><label class="label">Grubość linii (cl_crosshairthickness)</label>
+        <input id="th" type="range" min="0.1" max="3" step="0.1" value="0.5" oninput="thVal.textContent=this.value"><div id="thVal">0.5</div></div>
+      <div class="row"><label class="label">Odstęp (gap) (cl_crosshairgap)</label>
+        <input id="gap" type="range" min="-5" max="5" step="0.5" value="-2" oninput="gapVal.textContent=this.value"><div id="gapVal">-2</div></div>
+      <div class="row"><label class="label">Kolor celownika</label><input id="color" type="color" value="#ffffff"></div>
+      <div class="row"><label class="label">Grubość obrysu (cl_crosshair_outlinethickness)</label>
+        <input id="outlineTh" type="range" min="0" max="2" step="0.1" value="0.3" oninput="outlineThVal.textContent=this.value"><div id="outlineThVal">0.3</div></div>
+      <div class="row"><label class="label">Kolor obrysu</label><input id="outlineColor" type="color" value="#000000"></div>
+      <div class="row toggle"><input id="outline" type="checkbox" checked> Obrys</div>
+      <div class="row toggle"><input id="dot" type="checkbox"> Punkt w środku</div>
+    </div>
+
+    <div class="card">
+      <canvas id="preview" width="512" height="512"></canvas>
+      <h3>Twoja komenda do F8</h3>
+      <textarea id="output" readonly></textarea>
+      <button id="copy">Kopiuj komendę</button>
+      <h3>Dodanie domyślnego celownika GTA</h3>
+      <div class="cmd">profile_reticuleSize 1</div>
+      <h3>Usunięcie domyślnego celownika GTA</h3>
+      <div class="cmd">profile_reticuleSize -10</div>
+    </div>
+  </div>
+</div>
+<script>
+const el = id=>document.getElementById(id);
+const len=el('len'), th=el('th'), gap=el('gap'), outlineTh=el('outlineTh');
+const color=el('color'), outlineColor=el('outlineColor'), outline=el('outline'), dot=el('dot');
+const output=el('output');
+function hexToRgb(h){const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(h);return m?{r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)}:{r:255,g:255,b:255}};
+function draw(){const c=el('preview').getContext('2d');const w=el('preview').width;const h=w;c.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2;const L=parseFloat(len.value)*12;const T=parseFloat(th.value)*2;const G=parseFloat(gap.value)*2;
+  const main=hexToRgb(color.value);const ol=hexToRgb(outlineColor.value);
+  if(outline.checked && parseFloat(outlineTh.value)>0){const o=parseFloat(outlineTh.value)*2;c.fillStyle=`rgba(${ol.r},${ol.g},${ol.b},0.8)`;
+    c.fillRect(cx-(T/2)-o,cy-(G+L)-o,T+o*2,L+o*2);c.fillRect(cx-(T/2)-o,cy+(G)-o,T+o*2,L+o*2);
+    c.fillRect(cx-(G+L)-o,cy-(T/2)-o,L+o*2,T+o*2);c.fillRect(cx+(G)-o,cy-(T/2)-o,L+o*2,T+o*2);
+    if(dot.checked)c.fillRect(cx-(T/2)-o,cy-(T/2)-o,T+o*2,T+o*2)}
+  c.fillStyle=`rgb(${main.r},${main.g},${main.b})`;
+  c.fillRect(cx-T/2,cy-(G+L),T,L);c.fillRect(cx-T/2,cy+G,T,L);c.fillRect(cx-(G+L),cy-T/2,L,T);c.fillRect(cx+G,cy-T/2,L,T);
+  if(dot.checked)c.fillRect(cx-T/2,cy-T/2,T,T)}
+function build(){const rgb=hexToRgb(color.value),orgb=hexToRgb(outlineColor.value);const parts=[`cl_customcrosshair 1`,`cl_crosshairstyle 4`,`cl_crosshairsize ${len.value}`,`cl_crosshairthickness ${th.value}`,`cl_crosshairgap ${gap.value}`,`cl_crosshairdot ${dot.checked}`,`cl_crosshair_drawoutline ${outline.checked}`,`cl_crosshair_outlinethickness ${outlineTh.value}`,`cl_crosshaircolor 5`,`cl_crosshaircolor_r ${rgb.r}`,`cl_crosshaircolor_g ${rgb.g}`,`cl_crosshaircolor_b ${rgb.b}`];output.value=parts.join('; ')+`; -- OutlineColor: rgb(${orgb.r},${orgb.g},${orgb.b})`}
+function updateAll(){draw();build()}
+[len,th,gap,outlineTh,color,outlineColor,outline,dot].forEach(e=>e.addEventListener('input',updateAll));
+el('copy').addEventListener('click',()=>{output.select();document.execCommand('copy')});updateAll();
+</script>
+</body>
+</html>
